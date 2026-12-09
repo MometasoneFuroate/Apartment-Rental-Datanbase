@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Apartment Rental Market Explorer</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap brand"><span class="mark" aria-hidden="true">&#8962;</span> Rental Market Explorer</div>
+  </header>
+  <main class="wrap">
+    <section class="intro">
+      <div><p class="eyebrow">NEW YORK CITY RENTALS</p><h1>Find a place to rent.</h1>
+      <p>Explore fictional apartments across all five boroughs.</p></div>
+      <div class="skyline" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    </section>
+    <div class="layout">
+      <aside class="filters" aria-label="Search filters">
+        <form id="filters">
+          <div class="filter-title"><h2>Filters</h2><button class="reset" type="reset">Clear all</button></div>
+          <fieldset>
+            <legend>Location</legend>
+            <label>City<select name="city" id="city"><option value="">Any city</option></select></label>
+            <label>Borough<select name="borough" id="borough"><option value="">Any borough</option></select></label>
+            <label>Neighborhood<select name="neighborhood" id="neighborhood"><option value="">Any neighborhood</option></select></label>
+            <label>ZIP code<input name="zip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="e.g. 11106"></label>
+          </fieldset>
+          <fieldset>
+            <legend>Apartment</legend>
+            <div class="pair">
+              <label>Bedrooms<select name="beds"><option value="">Any</option><option value="0">Studio</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+              <label>Bathrooms<select name="baths"><option value="">Any</option><option value="1">1+</option><option value="2">2+</option></select></label>
+            </div>
+            <div class="pair">
+              <label>Min. rent<input name="min_rent" type="number" min="0" max="1000000" placeholder="$0"></label>
+              <label>Max. rent<input name="max_rent" type="number" min="0" max="1000000" placeholder="Any"></label>
+            </div>
+          </fieldset>
+          <fieldset><legend>Amenities</legend><div id="amenities"></div></fieldset>
+          <button class="apply" type="submit">Search rentals</button>
+        </form>
+      </aside>
+      <section class="results" aria-labelledby="result-title">
+        <div class="results-bar">
+          <div><h2 id="result-title">Available apartments</h2><p id="count" role="status">Loading listings&hellip;</p></div>
+          <label class="sort">Sort by<select id="sort"><option value="rent-asc">Lowest rent</option><option value="rent-desc">Highest rent</option><option value="newest">Newest listings</option></select></label>
+        </div>
+        <div id="cards" class="cards"></div>
+      </section>
+    </div>
+  </main>
+  <footer class="wrap">Apartment Rental Market Explorer &middot; Fictional listings for a database course demo</footer>
+  <template id="card">
+    <article class="card">
+      <div class="card-top"><p class="area"></p><span class="building"></span></div>
+      <div class="card-content">
+        <p class="rent"></p>
+        <h3 class="address"></h3>
+        <p class="location"></p>
+        <p class="specs"></p>
+        <ul class="tags" aria-label="Amenities"></ul>
+      </div>
+    </article>
+  </template>
+</body>
+</html>

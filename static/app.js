@@ -5,6 +5,9 @@ const neighborhood = document.querySelector("#neighborhood");
 const sort = document.querySelector("#sort");
 const count = document.querySelector("#count");
 const cards = document.querySelector("#cards");
+const aiForm = document.querySelector("#ai-form");
+const aiButton = aiForm.querySelector("button");
+const aiStatus = document.querySelector("#ai-status");
 const template = document.querySelector("#card");
 const money = new Intl.NumberFormat("en-US", {
   style: "currency", currency: "USD", maximumFractionDigits: 0
@@ -12,6 +15,11 @@ const money = new Intl.NumberFormat("en-US", {
 let locations = [];
 let applied = new URLSearchParams();
 let searchVersion = 0;
+let aiEnabled = false;
+
+function clearAiStatus() {
+  if (aiEnabled) aiStatus.textContent = "";
+}
 
 async function getJson(url) {
   const response = await fetch(url);
@@ -67,6 +75,12 @@ function renderListing(listing) {
   return card;
 }
 
+function showListings(listings) {
+  count.textContent = listings.length + (listings.length === 1 ? " apartment" : " apartments");
+  if (listings.length) cards.replaceChildren(...listings.map(renderListing));
+  else showMessage("No apartments match these filters. Try changing the location, rent, or amenities.");
+}
+
 async function search() {
   const version = ++searchVersion;
   const params = new URLSearchParams(applied);
@@ -77,9 +91,7 @@ async function search() {
   try {
     const listings = await getJson("/api/listings?" + params);
     if (version !== searchVersion) return;
-    count.textContent = listings.length + (listings.length === 1 ? " apartment" : " apartments");
-    if (listings.length) cards.replaceChildren(...listings.map(renderListing));
-    else showMessage("No apartments match these filters. Try changing the location, rent, or amenities.");
+    showListings(listings);
   } catch (error) {
     if (version !== searchVersion) return;
     count.textContent = "Could not load listings";
@@ -95,6 +107,7 @@ form.addEventListener("submit", event => {
     max.reportValidity();
     return;
   }
+  clearAiStatus();
   applied = new URLSearchParams(new FormData(form));
   search();
 });
@@ -102,6 +115,7 @@ for (const name of ["min_rent", "max_rent"]) {
   form.elements[name].addEventListener("input", () => form.elements.max_rent.setCustomValidity(""));
 }
 form.addEventListener("reset", () => {
+  clearAiStatus();
   setTimeout(() => {
     form.elements.max_rent.setCustomValidity("");
     updateLocations();
@@ -118,6 +132,11 @@ getJson("/api/filters").then(data => {
   locations = data.neighborhoods;
   options(city, unique(locations.map(row => row.city)), "Any city");
   updateLocations();
+  aiEnabled = data.ai_enabled;
+  aiButton.disabled = !aiEnabled;
+  if (!data.ai_enabled) {
+    aiStatus.textContent = "Set up an OpenAI API key to use AI search. You can still search with the filters below.";
+  }
   const amenities = document.querySelector("#amenities");
   for (const amenity of data.amenities) {
     const label = document.createElement("label");
@@ -129,5 +148,56 @@ getJson("/api/filters").then(data => {
     label.append(input, amenity.name);
     amenities.append(label);
   }
-}).catch(() => showMessage("Could not load filter options. Refresh the page to retry."));
+}).catch(() => {
+  aiStatus.textContent = "Could not load search options. Refresh the page to retry.";
+});
 search();
+
+function applyAiFilters(filters) {
+  city.value = filters.city ?? "";
+  updateLocations();
+  borough.value = filters.borough ?? "";
+  updateLocations();
+  neighborhood.value = filters.neighborhood ?? "";
+  for (const field of ["zip", "beds", "baths", "min_rent", "max_rent"]) {
+    form.elements[field].value = filters[field] ?? "";
+  }
+  form.elements.max_rent.setCustomValidity("");
+  for (const checkbox of form.querySelectorAll("[name=amenity]")) {
+    checkbox.checked = (filters.amenity ?? []).includes(Number(checkbox.value));
+  }
+  sort.value = filters.sort ?? "rent-asc";
+  applied = new URLSearchParams(new FormData(form));
+}
+
+aiForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (aiButton.disabled) return;
+  const prompt = aiForm.elements.prompt.value.trim();
+  if (!prompt) {
+    aiStatus.textContent = "Describe the apartment you want to find.";
+    return;
+  }
+  const version = searchVersion;
+  aiButton.disabled = true;
+  aiStatus.textContent = "Interpreting your search...";
+  try {
+    const response = await fetch("/api/ai-search", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({prompt})
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "AI search could not finish.");
+    if (version !== searchVersion) return;
+    ++searchVersion;
+    applyAiFilters(data.filters);
+    showListings(data.listings);
+    aiStatus.textContent = "Search complete. The filters below show how your request was interpreted.";
+  } catch (error) {
+    if (version === searchVersion) aiStatus.textContent = error.message;
+  } finally {
+    if (aiStatus.textContent === "Interpreting your search...") aiStatus.textContent = "";
+    aiButton.disabled = false;
+  }
+});

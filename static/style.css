@@ -75,3 +75,14 @@ footer { padding-block: 32px; font-size: .8rem; color: var(--muted); }
   .layout { grid-template-columns: 1fr; }
   .skyline { right: -50px; }
 }
+
+.ai-search { margin-bottom: 26px; padding: 18px; background: white; border: 1px solid var(--line); border-radius: 16px; }
+.ai-controls { display: flex; gap: 10px; margin-top: 6px; }
+.ai-controls input { flex: 1; }
+.ai-controls .apply { width: auto; margin-top: 0; white-space: nowrap; }
+.ai-controls .apply:disabled { cursor: default; opacity: .65; }
+#ai-status { margin: 8px 0 0; color: var(--muted); font-size: .85rem; }
+#ai-status:empty { margin: 0; }
+@media (max-width: 540px) {
+  .ai-controls { flex-direction: column; }
+}

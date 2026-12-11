@@ -8,6 +8,8 @@ from pathlib import Path
 import sqlite3
 from urllib.parse import parse_qs, urlsplit
 
+import ai_search
+
 ROOT = Path(__file__).resolve().parent
 SORTS = {
     "rent-asc": "l.monthly_rent ASC, l.id",
@@ -46,6 +48,9 @@ def search(connection, params):
     for key, (condition, convert) in filters.items():
         raw = params.get(key, [""])[0].strip()
         if raw:
+            if key == "beds" and raw.endswith("+"):
+                raw = raw[:-1]
+                condition = "a.bedrooms >= ?"
             try:
                 value = convert(raw)
             except ValueError:
@@ -88,6 +93,17 @@ def search(connection, params):
     ]
 
 
+def filter_catalog(connection):
+    return {
+        "neighborhoods": [dict(row) for row in connection.execute(
+            "SELECT name, borough, city FROM neighborhoods ORDER BY name"
+        )],
+        "amenities": [dict(row) for row in connection.execute(
+            "SELECT id, name FROM amenities ORDER BY name"
+        )],
+    }
+
+
 class ExplorerHandler(BaseHTTPRequestHandler):
     def send_content(self, status, content_type, body):
         self.send_response(status)
@@ -118,14 +134,40 @@ class ExplorerHandler(BaseHTTPRequestHandler):
                 except ValueError as error:
                     self.send_json({"error": str(error)}, 400)
             else:
-                self.send_json({
-                    "neighborhoods": [dict(row) for row in connection.execute(
-                        "SELECT name, borough, city FROM neighborhoods ORDER BY name"
-                    )],
-                    "amenities": [dict(row) for row in connection.execute(
-                        "SELECT id, name FROM amenities ORDER BY name"
-                    )],
-                })
+                self.send_json({**filter_catalog(connection), "ai_enabled": ai_search.configured()})
+
+    def do_POST(self):
+        if self.path != "/api/ai-search":
+            self.send_error(404)
+            return
+        if self.headers.get_content_type() != "application/json":
+            self.send_json({"error": "Send a JSON search request."}, 415)
+            return
+        try:
+            size = int(self.headers.get("Content-Length", "0"))
+            if not 0 < size <= 8192:
+                raise ValueError
+            payload = json.loads(self.rfile.read(size))
+            prompt = payload.get("prompt") if isinstance(payload, dict) else None
+            if not isinstance(prompt, str) or not 0 < len(prompt.strip()) <= ai_search.MAX_PROMPT_LENGTH:
+                raise ValueError
+        except ValueError:
+            self.send_json({"error": "Enter a rental search of 1 to 500 characters."}, 400)
+            return
+        if not ai_search.configured():
+            self.send_json({"error": "AI search needs an OpenAI API key. See the README."}, 503)
+            return
+
+        with closing(sqlite3.connect(self.server.database, uri=True)) as connection:
+            connection.row_factory = sqlite3.Row
+            connection.execute("PRAGMA query_only = ON")
+            try:
+                filters = ai_search.interpret(prompt.strip(), filter_catalog(connection), SORTS)
+                params = {key: [str(value)] for key, value in filters.items() if key != "amenity"}
+                params["amenity"] = [str(value) for value in filters.get("amenity", [])]
+                self.send_json({"filters": filters, "listings": search(connection, params)})
+            except ai_search.SearchModelError as error:
+                self.send_json({"error": str(error)}, 422)
 
 
 def main():

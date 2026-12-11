@@ -1,9 +1,9 @@
-﻿# Apartment Rental Market Explorer
+# Apartment Rental Market Explorer
 
 A local rental search demo for a database course. Search fictional New York
 City listings by city, borough, neighborhood, ZIP code, exact bedroom count,
 minimum bathrooms, monthly rent range, and amenities. Searches match all
-selected filters. Sort results by rent or listing date.
+selected filters. Sort results by rent or listing date, or describe what you want in the AI search box.
 
 ## Run the demo in class
 
@@ -20,9 +20,51 @@ selected filters. Sort results by rent or listing date.
 
 If port 8000 is busy, add `--port 8080` and open
 [localhost:8080](http://localhost:8080). Once the files and Python are on the
-computer, the demo runs offline. Python includes SQLite and the web server
+computer, the dropdown search runs offline. Python includes SQLite and the web server
 dependencies. The app builds its database in memory from the two SQL scripts
 each time it starts.
+
+## Enable AI search
+
+AI search needs internet access and an OpenAI API key with API billing set up.
+[Manage OpenAI API keys](https://platform.openai.com/api-keys).
+Set the key in the terminal where you will launch the server. If the server
+is already running, stop it with Ctrl+C before restarting it.
+
+PowerShell on Windows:
+
+```powershell
+$key = Read-Host 'OpenAI API key' -AsSecureString
+$env:OPENAI_API_KEY = [System.Net.NetworkCredential]::new('', $key).Password
+py app.py
+```
+
+Bash or Zsh on macOS/Linux:
+
+```sh
+printf 'OpenAI API key: '
+IFS= read -r -s OPENAI_API_KEY
+printf '\n'
+export OPENAI_API_KEY
+python3 app.py
+```
+
+The server keeps the key in its environment. Use your own key on the demo
+device and keep it out of Git. The default model is `gpt-4o-mini`. To use a
+different model that supports [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs),
+set `OPENAI_MODEL` before starting the server.
+
+Try **?Find available apartments in Manhattan with at least 2 bedrooms.?**
+The browser sends the prompt to the Python server. The server sends the prompt
+and the available filter choices to the model, which returns structured
+criteria such as `borough = Manhattan` and `beds = 2+`. The app validates those
+criteria and uses the same parameterized SQLite search as the dropdown form.
+The results appear as listing cards, and the dropdowns show which criteria were
+used. Use the dropdowns to refine that search or submit a new prompt.
+
+The search supports combinations of the filters on the page. Requests for
+market statistics, alternative locations joined with ?or,? or features outside
+the available filters can get a prompt to rephrase.
 
 ## Classroom walkthrough
 

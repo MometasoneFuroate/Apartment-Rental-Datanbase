@@ -17,6 +17,19 @@
       <p>Explore fictional apartments across all five boroughs.</p></div>
       <div class="skyline" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     </section>
+    <section class="ai-search" aria-labelledby="ai-title">
+      <h2 id="ai-title">Search with AI</h2>
+      <form id="ai-form">
+        <label for="ai-prompt">Describe the apartment you want.</label>
+        <div class="ai-controls">
+          <input id="ai-prompt" name="prompt" type="text" required maxlength="500"
+                 placeholder="Available apartments in Manhattan with at least 2 bedrooms"
+                 aria-describedby="ai-status">
+          <button class="apply" type="submit" disabled>Search with AI</button>
+        </div>
+      </form>
+      <p id="ai-status" role="status"></p>
+    </section>
     <div class="layout">
       <aside class="filters" aria-label="Search filters">
         <form id="filters">
@@ -31,7 +44,7 @@
           <fieldset>
             <legend>Apartment</legend>
             <div class="pair">
-              <label>Bedrooms<select name="beds"><option value="">Any</option><option value="0">Studio</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+              <label>Bedrooms<select name="beds"><option value="">Any</option><option value="0">Studio</option><option>1</option><option>2</option><option>3</option><option>4</option><option value="1+">1+</option><option value="2+">2+</option><option value="3+">3+</option><option value="4+">4+</option></select></label>
               <label>Bathrooms<select name="baths"><option value="">Any</option><option value="1">1+</option><option value="2">2+</option></select></label>
             </div>
             <div class="pair">

@@ -32,10 +32,8 @@ The prompt supports listing searches within the available filters.
 
 ## Hosting the site
 
-The repository is ready for GitHub Pages. In the repository settings under
-**Pages**, choose **Deploy from a branch**, **main**, and **/(root)**. This is
-a one-time step for the repository owner. After publication, share the [demo URL](https://mometasonefuroate.github.io/Apartment-Rental-Datanbase/).
-The site also works on any static host that serves the repository files.
+Click the following  [demo URL](https://mometasonefuroate.github.io/Apartment-Rental-Datanbase/).
+
 
 ## Classroom walkthrough
 

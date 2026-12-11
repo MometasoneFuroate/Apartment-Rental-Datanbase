@@ -103,7 +103,7 @@ function getBudget(prompt, filters) {
 }
 
 export async function interpret(prompt, catalog) {
-  const text = normalized(prompt);
+  const text = normalized(prompt).replace(/\b(?:manhatten|manhatan)\b/g, "manhattan");
   if (/\b(?:or|average|median|statistics|how many|cheapest \d|top \d|without|exclude|no pets)\b/.test(text)) {
     throw new Error("Try one rental search with a single location and the features you want.");
   }

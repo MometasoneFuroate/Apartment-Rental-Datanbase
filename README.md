@@ -5,66 +5,37 @@ City listings by city, borough, neighborhood, ZIP code, exact bedroom count,
 minimum bathrooms, monthly rent range, and amenities. Searches match all
 selected filters. Sort results by rent or listing date, or describe what you want in the AI search box.
 
-## Run the demo in class
+## Open the demo
 
-1. Clone this repository or download and extract its ZIP.
-2. Open a terminal in the folder containing `app.py`.
-3. Run one of these commands with Python 3.9 or newer.
+Open the published GitHub Pages link or double-click the standalone demo HTML
+if it was supplied with the project. Use an up-to-date Chrome, Edge, or Firefox
+browser and an internet connection. Visitors can search immediately without an
+account, API key, billing, terminal, or Python installation.
 
-   - Windows with the Python launcher — `py app.py`
-   - macOS or Linux — `python3 app.py`
-   - If your installation provides the `python` command — `python app.py`
+1. Type **Available apartments in Manhattan with at least 2 bedrooms**.
+2. Select **Search with AI**. The first AI search downloads the model, so
+   it can take longer than later searches. You can use the dropdowns while it loads.
+3. Review the matches and the dropdowns populated from your request.
 
-4. Open [localhost:8000](http://localhost:8000) in a browser. Leave the terminal
-   running during the demo. Press Ctrl+C in the terminal to stop it.
+The site runs the Apache-licensed
+[MiniLM model](https://huggingface.co/Xenova/all-MiniLM-L6-v2) in your browser.
+It compares the meaning of phrases in a request with the supported rental
+features. Code extracts exact details such as ZIP codes, bedroom counts, and
+budget amounts. The model files come from Hugging Face and the browser keeps
+the prompt local. Both search methods query the same in-memory SQLite database
+using [sql.js](https://sql.js.org/).
 
-If port 8000 is busy, add `--port 8080` and open
-[localhost:8080](http://localhost:8080). Once the files and Python are on the
-computer, the dropdown search runs offline. Python includes SQLite and the web server
-dependencies. The app builds its database in memory from the two SQL scripts
-each time it starts.
+Other examples include **3 bedrooms in New York for at most $3,500** and
+**Find apartments in Astoria with a place to park my car**. Keep each search to
+a single location and check the populated filters before relying on the results.
+The prompt supports listing searches within the available filters.
 
-## Enable AI search
+## Hosting the site
 
-AI search needs internet access and an OpenAI API key with API billing set up.
-[Manage OpenAI API keys](https://platform.openai.com/api-keys).
-Set the key in the terminal where you will launch the server. If the server
-is already running, stop it with Ctrl+C before restarting it.
-
-PowerShell on Windows:
-
-```powershell
-$key = Read-Host 'OpenAI API key' -AsSecureString
-$env:OPENAI_API_KEY = [System.Net.NetworkCredential]::new('', $key).Password
-py app.py
-```
-
-Bash or Zsh on macOS/Linux:
-
-```sh
-printf 'OpenAI API key: '
-IFS= read -r -s OPENAI_API_KEY
-printf '\n'
-export OPENAI_API_KEY
-python3 app.py
-```
-
-The server keeps the key in its environment. Use your own key on the demo
-device and keep it out of Git. The default model is `gpt-4o-mini`. To use a
-different model that supports [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs),
-set `OPENAI_MODEL` before starting the server.
-
-Try **?Find available apartments in Manhattan with at least 2 bedrooms.?**
-The browser sends the prompt to the Python server. The server sends the prompt
-and the available filter choices to the model, which returns structured
-criteria such as `borough = Manhattan` and `beds = 2+`. The app validates those
-criteria and uses the same parameterized SQLite search as the dropdown form.
-The results appear as listing cards, and the dropdowns show which criteria were
-used. Use the dropdowns to refine that search or submit a new prompt.
-
-The search supports combinations of the filters on the page. Requests for
-market statistics, alternative locations joined with ?or,? or features outside
-the available filters can get a prompt to rephrase.
+The repository is ready for GitHub Pages. In the repository settings under
+**Pages**, choose **Deploy from a branch**, **main**, and **/(root)**. This is
+a one-time step for the repository owner. After publication, share the [demo URL](https://mometasonefuroate.github.io/Apartment-Rental-Datanbase/).
+The site also works on any static host that serves the repository files.
 
 ## Classroom walkthrough
 
@@ -105,4 +76,4 @@ sqlite3 rental_demo.sqlite3
 ```
 
 The scripts use SQLite syntax. The last query returns zero rows when the
-foreign keys pass. The browser demo already uses Python's built-in SQLite.
+foreign keys pass. The browser demo uses the same schema and seed scripts.

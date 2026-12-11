@@ -1,3 +1,6 @@
+import {openDatabase, filterCatalog, findListings} from "./database.js";
+import {interpret} from "./ai-search.js";
+
 const form = document.querySelector("#filters");
 const city = document.querySelector("#city");
 const borough = document.querySelector("#borough");
@@ -15,17 +18,11 @@ const money = new Intl.NumberFormat("en-US", {
 let locations = [];
 let applied = new URLSearchParams();
 let searchVersion = 0;
-let aiEnabled = false;
+let catalog;
+const database = openDatabase();
 
 function clearAiStatus() {
-  if (aiEnabled) aiStatus.textContent = "";
-}
-
-async function getJson(url) {
-  const response = await fetch(url);
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error || "Request failed.");
-  return data;
+  if (catalog) aiStatus.textContent = "";
 }
 
 function options(select, values, label) {
@@ -89,7 +86,7 @@ async function search() {
   cards.replaceChildren();
 
   try {
-    const listings = await getJson("/api/listings?" + params);
+    const listings = findListings(await database, params);
     if (version !== searchVersion) return;
     showListings(listings);
   } catch (error) {
@@ -128,15 +125,12 @@ city.addEventListener("change", updateLocations);
 borough.addEventListener("change", updateLocations);
 sort.addEventListener("change", search);
 
-getJson("/api/filters").then(data => {
+database.then(filterCatalog).then(data => {
+  catalog = data;
   locations = data.neighborhoods;
   options(city, unique(locations.map(row => row.city)), "Any city");
   updateLocations();
-  aiEnabled = data.ai_enabled;
-  aiButton.disabled = !aiEnabled;
-  if (!data.ai_enabled) {
-    aiStatus.textContent = "Set up an OpenAI API key to use AI search. You can still search with the filters below.";
-  }
+  aiButton.disabled = false;
   const amenities = document.querySelector("#amenities");
   for (const amenity of data.amenities) {
     const label = document.createElement("label");
@@ -180,24 +174,18 @@ aiForm.addEventListener("submit", async event => {
   }
   const version = searchVersion;
   aiButton.disabled = true;
-  aiStatus.textContent = "Interpreting your search...";
+  aiStatus.textContent = "Loading the model and interpreting your search...";
   try {
-    const response = await fetch("/api/ai-search", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({prompt})
-    });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "AI search could not finish.");
+    const filters = await interpret(prompt, catalog);
     if (version !== searchVersion) return;
     ++searchVersion;
-    applyAiFilters(data.filters);
-    showListings(data.listings);
+    applyAiFilters(filters);
+    search();
     aiStatus.textContent = "Search complete. The filters below show how your request was interpreted.";
   } catch (error) {
     if (version === searchVersion) aiStatus.textContent = error.message;
   } finally {
-    if (aiStatus.textContent === "Interpreting your search...") aiStatus.textContent = "";
+    if (aiStatus.textContent === "Loading the model and interpreting your search...") aiStatus.textContent = "";
     aiButton.disabled = false;
   }
 });

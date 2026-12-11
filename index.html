@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Apartment Rental Market Explorer</title>
-  <link rel="stylesheet" href="/style.css">
-  <script src="/app.js" defer></script>
+  <link rel="stylesheet" href="./static/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/sql.js@1.13.0/dist/sql-wasm.js" defer></script>
+  <script type="module" src="./static/app.js"></script>
 </head>
 <body>
   <header class="masthead">
@@ -20,7 +21,7 @@
     <section class="ai-search" aria-labelledby="ai-title">
       <h2 id="ai-title">Search with AI</h2>
       <form id="ai-form">
-        <label for="ai-prompt">Describe the apartment you want.</label>
+        <label for="ai-prompt">Describe the apartment you want. The model loads on your first search.</label>
         <div class="ai-controls">
           <input id="ai-prompt" name="prompt" type="text" required maxlength="500"
                  placeholder="Available apartments in Manhattan with at least 2 bedrooms"

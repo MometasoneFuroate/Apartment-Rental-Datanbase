@@ -5,6 +5,11 @@ City listings by city, borough, neighborhood, ZIP code, exact bedroom count,
 minimum bathrooms, monthly rent range, and amenities. Searches match all
 selected filters. Sort results by rent or listing date, or describe what you want in the AI search box.
 
+## Hosting the site
+
+Click the following  [demo URL](https://mometasonefuroate.github.io/Apartment-Rental-Datanbase/).
+
+
 ## Open the demo
 
 Open the published GitHub Pages link or double-click the standalone demo HTML
@@ -30,9 +35,6 @@ Other examples include **3 bedrooms in New York for at most $3,500** and
 a single location and check the populated filters before relying on the results.
 The prompt supports listing searches within the available filters.
 
-## Hosting the site
-
-Click the following  [demo URL](https://mometasonefuroate.github.io/Apartment-Rental-Datanbase/).
 
 
 ## Classroom walkthrough
